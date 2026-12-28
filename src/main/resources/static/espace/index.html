@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Espace étudiant</title>
+	<link rel="preload" href="/css/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" href="/css/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" href="/css/mon_style.css?v=15" />
+	<script defer src="/css/app.js?v=6"></script>
+	<script defer src="api.js?v=3"></script>
+	<script defer src="vues.js?v=3"></script>
+	<script defer src="espace.js?v=3"></script>
+</head>
+<body>
+	<!-- espace de l'étudiant (CSR) : cette page est vide, le JavaScript construit le contenu avec l'API REST -->
+	<div class="page" id="espace">
+		<nav class="menu">
+			<a class="logo" href="#stage"><img src="/css/img/logo-iit-blanc.png" alt="Institut International de Technologie" /></a>
+			<a href="#stage"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#stages" /></svg>Mon stage<span class="pastille" id="nbStage" title="Nouveautés" hidden></span></a>
+			<a href="#taches"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#taches" /></svg>Plan de travail<span class="pastille" id="nbTaches" title="Nouveautés" hidden></span></a>
+			<a href="#livrables"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#livrable" /></svg>Mes livrables</a>
+			<div class="bas"><a id="deconnexion" href="/login"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#sortie" /></svg>Déconnexion</a></div>
+		</nav>
+		<div>
+			<header class="bandeau">
+				<div class="nom">
+					<span>Stages étudiants</span>
+					<h1></h1>
+				</div>
+				<div class="photo"><i></i></div>
+				<div class="profil"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#profil" /></svg>
+					<div>
+						<span>Espace étudiant</span>
+						<b id="nom"></b>
+					</div>
+				</div>
+			</header>
+			<main class="contenu"></main>
+		</div>
+	</div>
+	<!-- fenêtre de confirmation utilisée par app.js -->
+	<dialog id="confirmation">
+		<h2 id="question"></h2>
+		<p id="detail" class="gris">Cette action est définitive.</p>
+		<div class="fin">
+			<button id="non" class="bouton clair">Annuler</button>
+			<button id="oui" class="bouton danger">Supprimer</button>
+		</div>
+	</dialog>
+</body>
+</html>
