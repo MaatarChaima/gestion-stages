@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Stages</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Stages</h1>
+	<main layout:fragment="content" class="contenu">
+		<div class="bloc table">
+			<div class="outils-table">
+				<div class="chercher"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#chercher}" /></svg><input type="search" id="filtre" placeholder="Sujet ou étudiant" aria-label="Sujet ou étudiant" /></div>
+				<select data-colonne="1" aria-label="Toutes les entreprises"><option value="">Entreprise</option></select>
+				<select data-colonne="3" aria-label="Tous les encadrants"><option value="">Encadrant</option></select>
+				<button type="button" class="bascule" id="sansEncadrant" aria-pressed="false">Sans encadrant</button>
+				<button type="button" class="effacer" title="Effacer les filtres" aria-label="Effacer les filtres" id="effacer" hidden><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#effacer}" /></svg></button>
+				<a class="bouton ajout" th:href="@{/stage/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Ajouter un stage</a>
+			</div>
+			<div class="defile">
+				<table>
+					<thead>
+						<tr><th><button data-trier>Stage<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Entreprise<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Période<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Encadrant<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th class="actions">Actions</th></tr>
+					</thead>
+					<tbody>
+						<tr data-filtrer th:each="s:${stages}">
+							<td><b th:text="${s.sujet}"></b><small th:text="${s.etudiant.nomComplet} + ', ' + ${s.etudiant.classe}"></small></td>
+							<td th:text="${s.entreprise.nom}"></td>
+							<td class="periode" th:data-valeur="${s.dateDebut}"><span th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></span><small th:text="'au ' + ${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></small></td>
+							<td th:data-valeur="${s.enseignant == null ? 'Sans encadrant' : s.enseignant.nomComplet}">
+								<!-- affecter un enseignant à l'étudiant : le bouton apparaît quand le choix change -->
+								<form class="affecter" th:action="@{/stage/affecter}" method="post" th:classappend="${s.enseignant == null} ? 'manque'">
+									<input type="hidden" name="idStage" th:value="${s.id}" />
+									<select name="idEnseignant" aria-label="Encadrant" required>
+										<option value="">Sans encadrant</option>
+										<option th:each="e:${enseignants}" th:value="${e.id}" th:text="${e.nomComplet}"
+											th:selected="${s.enseignant != null and e.id == s.enseignant.id}"></option>
+									</select>
+									<button class="bouton petit">Affecter</button>
+								</form>
+							</td>
+							<td class="actions">
+								<a class="mini" title="Modifier" aria-label="Modifier" th:href="@{/stage/edit(id=${s.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></a>
+								<a class="mini rouge" title="Supprimer" aria-label="Supprimer" data-confirmer="Supprimer ce stage et tout son suivi ?"
+									th:href="@{/stage/delete(id=${s.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="vide" id="aucun" hidden>Aucun résultat. Modifiez votre recherche.</p>
+		</div>
+	</main>
+</body>
+</html>
