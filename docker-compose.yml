@@ -1,0 +1,30 @@
+services:
+  # Base de données
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: portail_stages
+    volumes:
+      - donnees:/var/lib/mysql
+      # exécuté par MySQL au premier démarrage
+      - ./bd/portail_stages.sql:/docker-entrypoint-initdb.d/portail_stages.sql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
+      interval: 5s
+      retries: 20
+
+  # Application Spring Boot (pages Thymeleaf, API REST et espace étudiant)
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/portail_stages?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_PASSWORD: root
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  donnees:
