@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Stages étudiants</title>
+</head>
+<body>
+	<h1 layout:fragment="titre" th:text="${status == 403 ? 'Accès refusé' : (status == 404 ? 'Page introuvable' : 'Opération impossible')}"></h1>
+	<main layout:fragment="content" class="contenu">
+		<section class="erreur" th:classappend="${status == 403} ? 'refus'">
+			<span class="signe"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#bouclier}" /></svg></span>
+			<h2 th:text="${status == 403 ? 'Cette page est réservée à un autre profil' : (status == 404 ? 'Cet élément est absent ou a été supprimé' : 'Cette opération a échoué')}"></h2>
+			<p th:if="${status == 403}">Vous êtes connecté avec le compte <b th:text="${session?.username}"></b>.</p>
+			<p th:unless="${status == 403}">Revenez à votre espace, puis recommencez.</p>
+			<div class="fin">
+				<a class="bouton" th:href="@{/accueil}">Retour à mon espace</a>
+				<form th:if="${status == 403}" th:action="@{/logout}" method="post"><button class="bouton clair">Changer de compte</button></form>
+			</div>
+		</section>
+	</main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Entreprises</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Entreprises</h1>
+	<main layout:fragment="content" class="contenu">
+		<div class="alerte" th:if="${erreur}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#alerte}" /></svg><span th:text="${erreur}"></span></div>
+		<div class="bloc table">
+			<div class="outils-table">
+				<div class="chercher"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#chercher}" /></svg><input type="search" id="filtre" placeholder="Nom ou adresse" aria-label="Nom ou adresse" /></div>
+				<button type="button" class="effacer" title="Effacer les filtres" aria-label="Effacer les filtres" id="effacer" hidden><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#effacer}" /></svg></button>
+				<a class="bouton ajout" th:href="@{/entreprise/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Ajouter une entreprise</a>
+			</div>
+			<div class="defile">
+				<table>
+					<thead>
+						<tr><th><button data-trier>Entreprise<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Adresse<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Téléphone<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th class="actions">Actions</th></tr>
+					</thead>
+					<tbody>
+						<tr data-filtrer th:each="e:${entreprises}">
+							<td>
+								<div class="personne">
+									<span class="initiales carre" th:text="${#strings.substring(e.nom,0,1)}"></span>
+									<div><b th:text="${e.nom}"></b><small th:text="${e.email}"></small></div>
+								</div>
+							</td>
+							<td th:text="${e.adresse}"></td>
+							<td th:text="${e.telephone}"></td>
+							<td class="actions">
+								<a class="mini" title="Modifier" aria-label="Modifier" th:href="@{/entreprise/edit(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></a>
+								<a class="mini rouge" title="Supprimer" aria-label="Supprimer" data-confirmer="Supprimer cette entreprise ?"
+									th:href="@{/entreprise/delete(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="vide" id="aucun" hidden>Aucun résultat. Modifiez votre recherche.</p>
+		</div>
+	</main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Étudiants</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Étudiants</h1>
+	<main layout:fragment="content" class="contenu">
+		<div class="alerte" th:if="${erreur}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#alerte}" /></svg><span th:text="${erreur}"></span></div>
+		<div class="bloc table">
+			<form class="outils-table" th:action="@{/etudiant/index}" method="get">
+				<div class="chercher"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#chercher}" /></svg><input type="search" name="motCle" placeholder="Nom, prénom ou email" aria-label="Nom, prénom ou email" th:value="${motCle}" /></div>
+				<select name="classe" th:classappend="${classe != ''} ? 'choisi'" aria-label="Classe" onchange="this.form.requestSubmit()">
+					<option value="">Toutes les classes</option>
+					<option th:each="c:${classes}" th:value="${c}" th:text="${c}" th:selected="${c == classe}"></option>
+				</select>
+				<a class="effacer" title="Effacer les filtres" aria-label="Effacer les filtres" th:if="${motCle != '' or classe != ''}" th:href="@{/etudiant/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#effacer}" /></svg></a>
+				<a class="bouton ajout" th:href="@{/etudiant/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Ajouter un étudiant</a>
+			</form>
+			<div class="defile">
+				<table>
+					<thead>
+						<tr>
+							<th><a th:href="@{/etudiant/index(motCle=${motCle},classe=${classe},tri='nom',sens=${tri == 'nom' and sens == 'asc' ? 'desc' : 'asc'})}" th:classappend="${tri == 'nom'} ? 'trie'">Étudiant<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></a></th>
+							<th><a th:href="@{/etudiant/index(motCle=${motCle},classe=${classe},tri='classe',sens=${tri == 'classe' and sens == 'asc' ? 'desc' : 'asc'})}" th:classappend="${tri == 'classe'} ? 'trie'">Classe<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></a></th>
+							<th><a th:href="@{/etudiant/index(motCle=${motCle},classe=${classe},tri='specialite',sens=${tri == 'specialite' and sens == 'asc' ? 'desc' : 'asc'})}" th:classappend="${tri == 'specialite'} ? 'trie'">Filière et spécialité<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></a></th>
+							<th><a th:href="@{/etudiant/index(motCle=${motCle},classe=${classe},tri='user.username',sens=${tri == 'user.username' and sens == 'asc' ? 'desc' : 'asc'})}" th:classappend="${tri == 'user.username'} ? 'trie'">Login<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></a></th>
+							<th class="actions">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr data-filtrer th:each="e:${pageEtudiants.content}">
+							<td>
+								<div class="personne">
+									<span class="initiales" th:text="${#strings.substring(e.prenom,0,1) + #strings.substring(e.nom,0,1)}"></span>
+									<div><b th:text="${e.nomComplet}"></b><small th:text="${e.email}"></small></div>
+								</div>
+							</td>
+							<td><span class="etiquette" th:text="${e.classe}"></span></td>
+							<td><span th:text="${e.filiere}"></span><small th:text="${e.specialite}"></small></td>
+							<td th:text="${e.user.username}"></td>
+							<td class="actions">
+								<a class="mini" title="Modifier" aria-label="Modifier" th:href="@{/etudiant/edit(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></a>
+								<a class="mini rouge" title="Supprimer" aria-label="Supprimer" data-confirmer="Supprimer cet étudiant ?"
+									th:href="@{/etudiant/delete(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="vide" th:if="${pageEtudiants.empty}">Aucun étudiant trouvé. Modifiez votre recherche.</p>
+			<div class="pagination" th:if="${pageEtudiants.totalPages > 1}" th:with="p=${pageEtudiants.number}, n=${pageEtudiants.totalPages}, d=${n <= 3 or p == 0 ? 0 : (p == n - 1 ? n - 3 : p - 1)}">
+				<span>Page [[${p + 1}]] sur [[${n}]]</span>
+				<a aria-label="Précédent" th:classappend="${p == 0} ? 'inactif'" th:href="${p > 0} ? @{/etudiant/index(page=${p - 1},motCle=${motCle},classe=${classe},tri=${tri},sens=${sens})} : _"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#precedent}" /></svg></a>
+				<a th:each="i:${#numbers.sequence(d, n < d + 3 ? n - 1 : d + 2)}" th:classappend="${i == p} ? 'courante'" th:href="@{/etudiant/index(page=${i},motCle=${motCle},classe=${classe},tri=${tri},sens=${sens})}" th:text="${i + 1}"></a>
+				<a aria-label="Suivant" th:classappend="${p == n - 1} ? 'inactif'" th:href="${p < n - 1} ? @{/etudiant/index(page=${p + 1},motCle=${motCle},classe=${classe},tri=${tri},sens=${sens})} : _"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#suivant}" /></svg></a>
+			</div>
+		</div>
+	</main>
+</body>
+</html>
