@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Suivi du stage</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Suivi du stage</h1>
+	<main layout:fragment="content" class="contenu">
+		<header class="fiche">
+			<div class="haut">
+				<div class="anneau" th:style="'--p:' + ${stage.progression} + '%'" th:text="${stage.progression} + ' %'"></div>
+				<div>
+					<h2 th:text="${stage.etudiant.nomComplet}"></h2>
+					<p th:text="${stage.sujet}"></p>
+				</div>
+			</div>
+			<dl>
+				<div><dt><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#classe}" /></svg>Classe</dt><dd th:text="${stage.etudiant.classe}"></dd></div>
+				<div><dt><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#etudiants}" /></svg><span th:text="${stage.etudiant.filiere}"></span></dt><dd th:text="${stage.etudiant.specialite}"></dd></div>
+				<div><dt><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#entreprises}" /></svg>Entreprise</dt><dd th:text="${stage.entreprise.nom}"></dd></div>
+				<div><dt><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#calendrier}" /></svg>Période</dt><dd><span th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy')}"></span> au <span th:text="${#temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></span></dd></div>
+			</dl>
+		</header>
+
+		<!-- tableau des tâches : une ligne par phase, une colonne par statut -->
+		<div class="section">
+			<h2>Plan de travail</h2>
+			<button class="bouton ajout" data-ouvrir="fenetreEtape" data-id=""><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Ajouter une phase</button>
+		</div>
+		<p class="vide" th:if="${#lists.isEmpty(stage.etapes)}">L'étudiant n'a pas encore défini son plan de travail.</p>
+		<div class="kanban" th:unless="${#lists.isEmpty(stage.etapes)}"><div>
+			<div class="rangee statuts"><span th:each="st:${statuts}" th:style="'--s: var(--' + ${st} + ')'" th:text="${st.libelle}"></span></div>
+			<section class="etape" th:each="e:${stage.etapes}" th:classappend="${e.validee} ? 'validee plie'">
+				<header>
+					<button class="plier" aria-label="Plier ou déplier"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#bas}" /></svg></button>
+					<h3 th:text="${e.titre}"></h3>
+					<div class="jauge" th:if="${!e.taches.empty}"><i th:style="'--p:' + ${e.nbreValidees * 100 / e.taches.size()} + '%'"></i><span th:text="${e.nbreValidees} + ' / ' + ${e.taches.size()}"></span></div>
+					<div class="jauge" th:if="${e.taches.empty}">Aucune tâche</div>
+					<button class="mini ajout" title="Ajouter une tâche" data-ouvrir="fenetreTache" data-id="" th:data-id-etape="${e.id}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Tâche</button>
+					<div class="paire">
+						<button class="mini" title="Modifier la phase" aria-label="Modifier la phase" data-ouvrir="fenetreEtape" th:data-id="${e.id}" th:data-titre="${e.titre}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></button>
+						<form th:action="@{/suivi/deleteEtape}" method="post">
+							<input type="hidden" name="id" th:value="${e.id}" />
+							<input type="hidden" name="idStage" th:value="${stage.id}" />
+							<button class="mini rouge" title="Supprimer la phase" aria-label="Supprimer la phase" th:data-confirmer="|Supprimer la phase « ${e.titre} » ?|" th:data-taches="${e.taches.size()}" th:data-validees="${e.nbreValidees}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></button>
+						</form>
+					</div>
+				</header>
+				<div class="rangee">
+					<!-- l'enseignant dépose une tâche en revue dans Validé ou Correction -->
+					<div class="case" th:each="st:${statuts}" th:style="'--s: var(--' + ${st} + ')'" th:data-depot="${st.name() == 'VALIDE' or st.name() == 'CORRECTION'} ? ${st}">
+						<article class="tache" th:each="t:${e.taches}" th:if="${t.statut == st}" th:data-id="${t.id}" th:draggable="${t.statut.name() == 'EN_REVUE'} ? 'true'">
+							<span th:text="${t.titre}"></span>
+							<p class="avis" th:if="${t.commentaire}" th:text="${t.commentaire}"></p>
+							<div class="outils">
+								<div class="paire">
+									<button class="mini" title="Modifier la tâche" aria-label="Modifier la tâche" th:if="${t.statut.name() != 'VALIDE'}" data-ouvrir="fenetreTache" th:data-id="${t.id}" th:data-titre="${t.titre}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></button>
+									<form th:action="@{/suivi/deleteTache}" method="post">
+										<input type="hidden" name="id" th:value="${t.id}" />
+										<input type="hidden" name="idStage" th:value="${stage.id}" />
+										<button class="mini rouge" title="Supprimer la tâche" aria-label="Supprimer la tâche" th:data-confirmer="|Supprimer la tâche « ${t.titre} » ?|" th:data-validees="${t.statut.name() == 'VALIDE'} ? 1"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></button>
+									</form>
+								</div>
+							</div>
+						</article>
+					</div>
+				</div>
+			</section>
+		</div></div>
+
+		<div class="trois">
+			<section class="bloc carte">
+				<header><h2>Réunions</h2>
+					<a class="bouton petit ajout" th:href="@{/suivi/formReunion(idStage=${stage.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Réunion</a>
+				</header>
+				<ul class="liste" data-page="3">
+					<li th:each="r:${reunions}">
+						<time class="jour"><b th:text="${#temporals.format(r.dateReunion, 'dd')}"></b><span th:text="${#temporals.format(r.dateReunion, 'MMM yyyy')}"></span></time>
+						<div>
+							<b th:text="${r.objet}"></b>
+							<span class="info"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#heure}" /></svg><span th:text="${#temporals.format(r.heure, 'HH:mm')}"></span></span>
+							<span class="info"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#lieu}" /></svg><span th:text="${r.lieu}"></span></span>
+						</div>
+						<div class="paire">
+							<a class="mini" title="Modifier" aria-label="Modifier" th:href="@{/suivi/editReunion(id=${r.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></a>
+							<a class="mini rouge" title="Supprimer" aria-label="Supprimer" th:data-confirmer="|Supprimer la réunion « ${r.objet} » ?|" th:href="@{/suivi/deleteReunion(id=${r.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></a>
+						</div>
+					</li>
+				</ul>
+				<p class="vide" th:if="${#lists.isEmpty(reunions)}">Aucune réunion prévue.</p>
+			</section>
+			<section class="bloc carte">
+				<header><h2>Bilans de suivi</h2>
+					<button class="bouton petit ajout" title="Nouveau bilan de suivi" data-ouvrir="fenetreObservation"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Bilan</button>
+				</header>
+				<ul class="liste" data-page="3">
+					<li th:each="o:${observations}">
+						<time class="jour"><b th:text="${#temporals.format(o.dateObservation, 'dd')}"></b><span th:text="${#temporals.format(o.dateObservation, 'MMM yyyy')}"></span></time>
+						<div>
+							<span th:text="${o.contenu}"></span>
+							<p class="conseil" th:unless="${#strings.isEmpty(o.recommandation)}"><small>Recommandation</small><span th:text="${o.recommandation}"></span></p>
+						</div>
+					</li>
+				</ul>
+				<p class="vide" th:if="${#lists.isEmpty(observations)}">Aucun bilan.</p>
+			</section>
+			<section class="bloc carte">
+				<header><h2>Livrables</h2></header>
+				<ul class="liste" data-page="3">
+					<li th:each="l:${livrables}">
+						<time class="jour"><b th:text="${#temporals.format(l.dateDepot, 'dd')}"></b><span th:text="${#temporals.format(l.dateDepot, 'MMM yyyy')}"></span></time>
+						<div>
+							<b th:text="${l.titre}"></b>
+							<a class="info" target="_blank" rel="noopener" th:href="${l.lien}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#lien}" /></svg><span th:text="${l.lien}"></span></a>
+						</div>
+					</li>
+				</ul>
+				<p class="vide" th:if="${#lists.isEmpty(livrables)}">Aucun livrable déposé.</p>
+			</section>
+		</div>
+
+		<!-- envoyé par app.js quand une carte est déposée dans Validé -->
+		<form id="deplacer" th:action="@{/suivi/validerTache}" method="post">
+			<input type="hidden" name="id" />
+			<input type="hidden" name="idStage" th:value="${stage.id}" />
+		</form>
+		<dialog id="fenetreEtape">
+			<form th:action="@{/suivi/saveEtape}" method="post">
+				<h2></h2>
+				<input type="hidden" name="id" />
+				<input type="hidden" name="idStage" th:value="${stage.id}" />
+				<div class="champ"><label for="titreEtape">Nom de la phase</label><input type="text" id="titreEtape" name="titre" maxlength="100" data-vider required /></div>
+				<div class="fin">
+					<button type="button" class="bouton clair" data-fermer>Annuler</button>
+					<button class="bouton">Enregistrer</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="fenetreTache">
+			<form th:action="@{/suivi/saveTache}" method="post">
+				<h2></h2>
+				<input type="hidden" name="id" />
+				<input type="hidden" name="idEtape" />
+				<input type="hidden" name="idStage" th:value="${stage.id}" />
+				<div class="champ"><label for="titreTache">Nom de la tâche</label><input type="text" id="titreTache" name="titre" maxlength="100" data-vider required /></div>
+				<div class="fin">
+					<button type="button" class="bouton clair" data-fermer>Annuler</button>
+					<button class="bouton">Enregistrer</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="fenetreCorrection">
+			<form th:action="@{/suivi/corrigerTache}" method="post">
+				<h2>Demander une correction</h2>
+				<input type="hidden" name="id" />
+				<input type="hidden" name="idStage" th:value="${stage.id}" />
+				<div class="champ"><label for="commentaire">Motif de la correction</label><textarea id="commentaire" name="commentaire" maxlength="500" data-vider required></textarea></div>
+				<div class="fin">
+					<button type="button" class="bouton clair" data-fermer>Annuler</button>
+					<button class="bouton">Envoyer</button>
+				</div>
+			</form>
+		</dialog>
+		<dialog id="fenetreObservation">
+			<form th:action="@{/suivi/saveObservation}" method="post">
+				<h2></h2>
+				<input type="hidden" name="idStage" th:value="${stage.id}" />
+				<div class="champ"><p class="gris" style="margin-bottom: 14px">Évaluation de l'ensemble du stage. Pour une tâche précise, utilisez la demande de correction.</p>
+				<label for="contenu">Constat</label><textarea id="contenu" name="contenu" maxlength="1000" required></textarea></div>
+				<div class="champ"><label for="recommandation">Recommandation (facultatif)</label><textarea id="recommandation" name="recommandation" maxlength="1000"></textarea></div>
+				<div class="fin">
+					<button type="button" class="bouton clair" data-fermer>Annuler</button>
+					<button class="bouton">Enregistrer</button>
+				</div>
+			</form>
+		</dialog>
+	</main>
+</body>
+</html>

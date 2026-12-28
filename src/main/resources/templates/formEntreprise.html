@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Entreprise</title>
+</head>
+<body>
+	<h1 layout:fragment="titre" th:text="${entreprise.id == null} ? 'Ajouter une entreprise' : 'Modifier l\'entreprise'"></h1>
+	<main layout:fragment="content" class="contenu">
+		<form class="bloc formulaire" th:action="@{/entreprise/save}" method="post" th:object="${entreprise}">
+			<input type="hidden" th:field="*{id}" />
+			<div class="champ">
+				<label for="nom">Nom</label>
+				<input type="text" th:field="*{nom}" />
+				<span class="red" th:errors="*{nom}"></span>
+			</div>
+			<div class="champ">
+				<label for="adresse">Adresse</label>
+				<input type="text" th:field="*{adresse}" />
+				<span class="red" th:errors="*{adresse}"></span>
+			</div>
+			<div class="duo">
+				<div class="champ">
+					<label for="email">Email</label>
+					<input type="text" th:field="*{email}" />
+					<span class="red" th:errors="*{email}"></span>
+				</div>
+				<div class="champ">
+					<label for="telephone">Téléphone</label>
+					<input type="text" th:field="*{telephone}" />
+					<span class="red" th:errors="*{telephone}"></span>
+				</div>
+			</div>
+			<div class="fin">
+				<button class="bouton">Enregistrer</button>
+				<a class="bouton clair" th:href="@{/entreprise/index}">Annuler</a>
+			</div>
+		</form>
+	</main>
+</body>
+</html>

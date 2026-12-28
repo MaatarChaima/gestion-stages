@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Stages étudiants</title>
+	<link rel="preload" th:href="@{/css/fonts/playfair.woff2}" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" th:href="@{/css/fonts/inter.woff2}" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" th:href="@{/css/mon_style.css(v=15)}" />
+	<script defer blocking="render" th:src="@{/css/app.js(v=6)}"></script>
+</head>
+<body>
+	<div class="page">
+		<nav class="menu">
+			<a class="logo" th:href="@{/accueil}"><img th:src="@{/css/img/logo-iit-blanc.png}" alt="Institut International de Technologie" /></a>
+			<!-- menu de l'administrateur -->
+			<th:block th:if="${session?.role == 'ROLE_ADMIN'}">
+				<a th:href="@{/stage/statistiques}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#stats}" /></svg>Statistiques</a>
+				<a th:href="@{/etudiant/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#etudiants}" /></svg>Étudiants</a>
+				<a th:href="@{/enseignant/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#enseignants}" /></svg>Enseignants</a>
+				<a th:href="@{/entreprise/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#entreprises}" /></svg>Entreprises</a>
+				<a th:href="@{/stage/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#stages}" /></svg>Stages</a>
+			</th:block>
+			<!-- menu de l'enseignant -->
+			<th:block th:if="${session?.role == 'ROLE_ENSEIGNANT'}">
+				<a th:href="@{/suivi/index}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#etudiants}" /></svg>Mes étudiants</a>
+			</th:block>
+			<form class="bas" th:action="@{/logout}" method="post">
+				<button><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#sortie}" /></svg>Déconnexion</button>
+			</form>
+		</nav>
+		<div>
+			<header class="bandeau">
+				<div class="nom">
+					<span>Stages étudiants</span>
+					<h1 layout:fragment="titre"></h1>
+				</div>
+				<div class="photo"><i></i></div>
+				<div class="profil"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#profil}" /></svg>
+					<div>
+						<span th:text="${session?.role == 'ROLE_ADMIN' ? 'Espace administrateur' : (session?.role == 'ROLE_ENSEIGNANT' ? 'Espace enseignant' : 'Espace étudiant')}"></span>
+						<b th:text="${session?.nom}"></b>
+					</div>
+				</div>
+			</header>
+			<main layout:fragment="content" class="contenu"></main>
+		</div>
+	</div>
+	<!-- fenêtre de confirmation utilisée par app.js -->
+	<dialog id="confirmation">
+		<h2 id="question"></h2>
+		<p id="detail" class="gris">Cette action est définitive.</p>
+		<div class="fin">
+			<button id="non" class="bouton clair">Annuler</button>
+			<button id="oui" class="bouton danger">Supprimer</button>
+		</div>
+	</dialog>
+</body>
+</html>

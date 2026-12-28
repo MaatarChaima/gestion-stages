@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Statistiques</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Statistiques</h1>
+	<main layout:fragment="content" class="contenu">
+
+		<!-- graphiques dessinés par app.js à partir des nombres de la légende -->
+		<div class="trois">
+			<section class="bloc graphique">
+				<h2>Étudiants placés</h2>
+				<div class="donut"><b th:text="${nbreStages} + ' / ' + ${nbreStages + #lists.size(sansStage)}"></b></div>
+				<div class="legende">
+					<span style="--s: var(--vif)" th:data-n="${nbreStages}">Avec un stage <b th:text="${nbreStages}"></b></span>
+					<span style="--s: #c9d3e0" th:data-n="${#lists.size(sansStage)}">Sans stage <b th:text="${#lists.size(sansStage)}"></b></span>
+				</div>
+			</section>
+			<section class="bloc graphique" id="situation">
+				<h2>Situation des stages</h2>
+				<div class="donut"><b th:text="${nbreStages}"></b></div>
+				<div class="legende">
+					<span style="--s: var(--CORRECTION)" data-situation="EN_RETARD" title="Plus de 20 points entre le temps écoulé et la progression">En retard <b></b></span>
+					<span style="--s: var(--vif)" data-situation="DANS_LES_TEMPS">Dans les temps <b></b></span>
+					<span style="--s: #c9d3e0" data-situation="A_VENIR">À venir <b></b></span>
+					<span style="--s: var(--vert)" data-situation="TERMINE">Terminés <b></b></span>
+				</div>
+			</section>
+			<section class="bloc graphique">
+				<h2>Fins de stage par mois</h2>
+				<div class="colonnes-mois" id="fins"></div>
+			</section>
+		</div>
+
+		<div class="colonnes">
+			<section class="bloc carte">
+				<header><h2>Étudiants sans stage</h2></header>
+				<ul class="liste" data-page="3">
+					<li th:each="e:${sansStage}">
+						<div><b th:text="${e.nomComplet}"></b><small th:text="${e.classe}"></small></div>
+						<a class="bouton clair petit" th:href="@{/stage/form(idEtudiant=${e.id})}">Créer son stage</a>
+					</li>
+				</ul>
+				<p class="fait" th:if="${#lists.isEmpty(sansStage)}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ok}" /></svg>Tous les étudiants ont un stage.</p>
+			</section>
+			<section class="bloc carte">
+				<header><h2>Stages sans encadrant</h2></header>
+				<ul class="liste" data-page="3">
+					<li th:each="s:${sansEncadrant}">
+						<div><b th:text="${s.sujet}"></b><small th:text="${s.etudiant.nomComplet}"></small></div>
+						<a class="bouton clair petit" th:href="@{/stage/index}">Affecter</a>
+					</li>
+				</ul>
+				<p class="fait" th:if="${#lists.isEmpty(sansEncadrant)}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ok}" /></svg>Tous les stages ont un encadrant.</p>
+			</section>
+		</div>
+
+		<section class="bloc carte" style="margin-top: 20px" th:unless="${#lists.isEmpty(stages)}">
+				<header><h2>Calendrier des stages</h2></header>
+			<div class="frise" data-page="5">
+				<article th:each="s:${stages}" th:data-situation="${s.situation}">
+					<div><b th:text="${s.etudiant.nomComplet}"></b><small th:text="${s.entreprise.nom}"></small></div>
+					<span class="duree" th:data-debut="${s.dateDebut}" th:data-fin="${s.dateFin}"
+						th:style="'--p:' + ${s.progression} + '%'" th:text="${s.progression} + ' %'"></span>
+				</article>
+			</div>
+		</section>
+
+		<div class="colonnes">
+			<section class="bloc carte">
+				<header><h2>Étudiants suivis par enseignant</h2></header>
+				<div class="barres" data-page="5">
+					<div class="barre" th:each="x:${parEnseignant}">
+						<span th:text="${x[0]} + ' ' + ${x[1]}"></span>
+						<div class="jauge"><i th:style="'--p:' + ${nbreStages == 0 ? 0 : x[2] * 100 / nbreStages} + '%'"></i><span th:text="${x[2]}"></span></div>
+					</div>
+				</div>
+			</section>
+			<section class="bloc carte">
+				<header><h2>Stagiaires par entreprise</h2></header>
+				<div class="barres" data-page="5">
+					<div class="barre" th:each="x:${parEntreprise}">
+						<span th:text="${x[0]}"></span>
+						<div class="jauge"><i th:style="'--p:' + ${x[1] * 100 / nbreStages} + '%'"></i><span th:text="${x[1]}"></span></div>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+</body>
+</html>

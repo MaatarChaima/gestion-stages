@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+	<title>Enseignants</title>
+</head>
+<body>
+	<h1 layout:fragment="titre">Enseignants</h1>
+	<main layout:fragment="content" class="contenu">
+		<div class="alerte" th:if="${erreur}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#alerte}" /></svg><span th:text="${erreur}"></span></div>
+		<div class="bloc table">
+			<div class="outils-table">
+				<div class="chercher"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#chercher}" /></svg><input type="search" id="filtre" placeholder="Nom, email ou login" aria-label="Nom, email ou login" /></div>
+				<select data-colonne="1" aria-label="Toutes les spécialités"><option value="">Toutes les spécialités</option></select>
+				<button type="button" class="effacer" title="Effacer les filtres" aria-label="Effacer les filtres" id="effacer" hidden><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#effacer}" /></svg></button>
+				<a class="bouton ajout" th:href="@{/enseignant/form}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#ajouter}" /></svg>Ajouter un enseignant</a>
+			</div>
+			<div class="defile">
+				<table>
+					<thead>
+						<tr><th><button data-trier>Enseignant<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Spécialité<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th><button data-trier>Login<svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#tri}" /></svg></button></th><th class="actions">Actions</th></tr>
+					</thead>
+					<tbody>
+						<tr data-filtrer th:each="e:${enseignants}">
+							<td>
+								<div class="personne">
+									<span class="initiales" th:text="${#strings.substring(e.prenom,0,1) + #strings.substring(e.nom,0,1)}"></span>
+									<div><b th:text="${e.nomComplet}"></b><small th:text="${e.email}"></small></div>
+								</div>
+							</td>
+							<td th:text="${e.specialite}"></td>
+							<td th:text="${e.user.username}"></td>
+							<td class="actions">
+								<a class="mini" title="Modifier" aria-label="Modifier" th:href="@{/enseignant/edit(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#editer}" /></svg></a>
+								<a class="mini rouge" title="Supprimer" aria-label="Supprimer" data-confirmer="Supprimer cet enseignant ?"
+									th:href="@{/enseignant/delete(id=${e.id})}"><svg class="icone" aria-hidden="true"><use th:href="@{/css/img/icones.svg#supprimer}" /></svg></a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="vide" id="aucun" hidden>Aucun résultat. Modifiez votre recherche.</p>
+		</div>
+	</main>
+</body>
+</html>
