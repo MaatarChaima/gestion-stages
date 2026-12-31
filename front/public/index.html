@@ -6,11 +6,11 @@
 	<title>Espace étudiant</title>
 	<link rel="preload" href="/css/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin />
 	<link rel="preload" href="/css/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
-	<link rel="stylesheet" href="/css/mon_style.css?v=15" />
+	<link rel="stylesheet" href="/css/mon_style.css?v=16" />
 	<script defer src="/css/app.js?v=6"></script>
-	<script defer src="api.js?v=3"></script>
+	<script defer src="api.js?v=4"></script>
 	<script defer src="vues.js?v=3"></script>
-	<script defer src="espace.js?v=3"></script>
+	<script defer src="espace.js?v=4"></script>
 </head>
 <body>
 	<!-- espace de l'étudiant (CSR) : cette page est vide, le JavaScript construit le contenu avec l'API REST -->
@@ -20,7 +20,7 @@
 			<a href="#stage"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#stages" /></svg>Mon stage<span class="pastille" id="nbStage" title="Nouveautés" hidden></span></a>
 			<a href="#taches"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#taches" /></svg>Plan de travail<span class="pastille" id="nbTaches" title="Nouveautés" hidden></span></a>
 			<a href="#livrables"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#livrable" /></svg>Mes livrables</a>
-			<div class="bas"><a id="deconnexion" href="/login"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#sortie" /></svg>Déconnexion</a></div>
+			<div class="bas"><a id="deconnexion" href="/login.html"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#sortie" /></svg>Déconnexion</a></div>
 		</nav>
 		<div>
 			<header class="bandeau">
@@ -36,6 +36,7 @@
 					</div>
 				</div>
 			</header>
+			<div class="alerte" id="horsLigne" hidden><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#alerte" /></svg>Le serveur ne répond pas : les données affichées peuvent ne pas être à jour. L’espace se mettra à jour dès son retour.</div>
 			<main class="contenu"></main>
 		</div>
 	</div>

@@ -1,6 +1,7 @@
 package spring.stages.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -18,6 +19,9 @@ public class AccueilController {
 	private EnseignantService enseignantService;
 	@Autowired
 	private JwtUtil jwtUtil;
+	// adresse du conteneur front (espace étudiant)
+	@Value("${front.url}")
+	private String frontUrl;
 
 	@GetMapping("/login")
 	public String login() {
@@ -36,8 +40,8 @@ public class AccueilController {
 		if (role.equals("ROLE_ETUDIANT")) {
 			response.addHeader(HttpHeaders.SET_COOKIE, jwtUtil.cookie(jwtUtil.generateToken(authentication)).toString());
 			session.invalidate();
-			// l'espace de l'étudiant est construit en JavaScript avec l'API REST (CSR)
-			return "redirect:/espace/index.html";
+			// l'espace de l'étudiant est un client séparé (conteneur front) qui utilise l'API REST (CSR)
+			return "redirect:" + frontUrl;
 		}
 		// Administrateur et enseignant : ils restent en session (mode Stateful)
 		// le layout utilise le rôle et le nom pour afficher le menu et le profil

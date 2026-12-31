@@ -1,7 +1,10 @@
 # Gestion des stages et du suivi des étudiants
 
 
-https://github.com/user-attachments/assets/43cb50ea-c8af-487e-8f70-a99503becfa5
+
+https://github.com/user-attachments/assets/294877b0-4b3f-48e4-a56b-91804f042e1a
+
+
 
 
 Application web qui permet à un établissement universitaire de gérer les étudiants en stage, les entreprises d'accueil et les enseignants encadrants, puis de suivre chaque stage jusqu'à sa fin : plan de travail, tâches, réunions, bilans et livrables.
@@ -20,14 +23,24 @@ Les pages se mettent à jour sans recharger le navigateur : quand l'encadrant va
 
 ## Architecture
 
-L'application est un seul programme Spring Boot, découpé en couches. Les pages web et l'API REST utilisent les mêmes services : chaque règle métier n'est écrite qu'une fois.
+Le back est un programme Spring Boot découpé en couches. Les pages web et l'API REST utilisent les mêmes services : chaque règle métier n'est écrite qu'une fois.
 
 <p align="center"><img src="docs/images/architecture-couches.png" width="520" alt="Architecture logique en couches"></p>
 
-Deux façons de construire les pages, sur le même serveur (port 8080) :
+Deux façons de construire les pages :
 
-- **SSR** pour l'administrateur et l'enseignant : le serveur crée la page HTML avec Thymeleaf.
-- **CSR** pour l'étudiant : le JavaScript du navigateur demande des données JSON à l'API REST et construit la page.
+- **SSR** pour l'administrateur et l'enseignant : le back crée la page HTML avec Thymeleaf.
+- **CSR** pour l'étudiant : un front séparé, dont le JavaScript demande des données JSON à l'API REST et construit la page.
+
+L'application tourne dans **3 conteneurs Docker** :
+
+| Conteneur | Rôle | Port |
+|---|---|---|
+| `front` | Espace étudiant (HTML, CSS, JavaScript), servi par Nginx, qui transmet les requêtes `/api` au back | 3000 |
+| `back` | Spring Boot : pages Thymeleaf et API REST | 8080 |
+| `mysql` | Base de données `portail_stages` | interne |
+
+Le front est un client indépendant de l'API REST : il ne dépend pas du back. Si le back est arrêté, l'espace étudiant reste affiché avec un message, puis se remet à jour tout seul au retour du back. Le même back peut servir d'autres clients, par exemple une application mobile.
 
 <p align="center"><img src="docs/images/architecture-3-tiers.png" width="760" alt="Architecture physique 3-tiers"></p>
 
@@ -60,7 +73,8 @@ src/main/java/spring/stages/
 └── restcontroller/   API REST
 src/main/resources/
 ├── templates/        pages Thymeleaf
-└── static/           style, scripts et espace étudiant (CSR)
+└── static/           style et scripts des pages Thymeleaf
+front/                espace étudiant (CSR) : pages, JavaScript, configuration Nginx
 bd/                   script de la base portail_stages
 docs/                 rapport et figures
 ```
@@ -76,7 +90,7 @@ docs/                 rapport et figures
 docker compose up --build
 ```
 
-La base est créée et remplie automatiquement au premier démarrage.
+Les 3 conteneurs démarrent. La base est créée et remplie automatiquement au premier démarrage.
 
 ### Sans Docker
 
@@ -88,15 +102,19 @@ La base est créée et remplie automatiquement au premier démarrage.
 mvn spring-boot:run
 ```
 
+4. Pour l'espace étudiant, lancer le front avec Docker, relié au back lancé sur le poste :
+
+```bash
+BACK_URL=http://host.docker.internal:8080 docker compose up --build front
+```
+
 ### Ouvrir l'application
 
-Tous les rôles utilisent la même adresse : http://localhost:8080
-
-| Rôle | Comptes de démonstration |
-|---|---|
-| Administrateur | `admin` |
-| Enseignant | `sami`, `leila`... |
-| Étudiant | `ali`, `mariem`, `yasmine`... |
+| Rôle | Adresse | Comptes de démonstration |
+|---|---|---|
+| Administrateur | http://localhost:8080 | `admin` |
+| Enseignant | http://localhost:8080 | `sami`, `leila`... |
+| Étudiant | http://localhost:3000 | `ali`, `mariem`, `yasmine`... |
 
 Le mot de passe de tous les comptes est `123`.
 
@@ -109,6 +127,7 @@ Le mot de passe de tous les comptes est `123`.
 | `features/metier-persistance-integration` | Entités, repositories, services, Docker et tests |
 | `features/api-rest-csr` | DTO, sécurité JWT, API REST et espace étudiant |
 | `features/ssr-interface-web` | Contrôleurs MVC, pages Thymeleaf et style |
+| `features/front-conteneur` | Espace étudiant dans un conteneur front séparé (Nginx) |
 
 ## Auteures
 

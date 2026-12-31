@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Connexion - Espace étudiant</title>
+	<link rel="preload" href="/css/fonts/playfair.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="preload" href="/css/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+	<link rel="stylesheet" href="/css/mon_style.css?v=16" />
+	<script defer blocking="render" src="/css/app.js?v=6"></script>
+	<script defer src="login.js?v=1"></script>
+</head>
+<body>
+	<div class="connexion">
+		<div class="vue">
+			<!-- triangle bleu et courbe jaune posés sur la photo -->
+			<svg viewBox="0 0 960 810" preserveAspectRatio="none" aria-hidden="true">
+				<defs>
+					<linearGradient id="nuit" x1="0" y1="1" x2="0.5" y2="0">
+						<stop offset="0" stop-color="#04264d" />
+						<stop offset="0.45" stop-color="#05305f" stop-opacity="0.84" />
+						<stop offset="1" stop-color="#0b3a75" stop-opacity="0.5" />
+					</linearGradient>
+				</defs>
+				<path fill="url(#nuit)" d="M0 440L850 690C560 742 250 800 0 810Z" />
+				<path fill="white" d="M0 810C360 792 700 712 960 668V810Z" />
+				<path fill="#ffc529" d="M0 810C360 792 700 712 960 668V680C700 728 400 802 0 810Z" />
+			</svg>
+			<p>Votre avenir<br />commence ici.</p>
+		</div>
+		<div class="cote">
+			<header>
+				<div>
+					<img src="/css/img/logo-iit-blanc.png" alt="Institut International de Technologie" />
+					<div><strong>Stages étudiants</strong><em>Suivi et encadrement</em></div>
+				</div>
+			</header>
+			<form id="connexion">
+			<h1>Se connecter</h1>
+			<p class="souligne">Accédez à votre espace étudiant</p>
+			<div class="alerte" id="erreur" hidden></div>
+			<div class="champ">
+				<label for="username">Nom d'utilisateur</label>
+				<div class="saisie">
+					<svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#utilisateur" /></svg>
+					<input type="text" id="username" name="username" placeholder="Entrez votre identifiant" autocomplete="username" required />
+				</div>
+			</div>
+			<div class="champ">
+				<label for="password">Mot de passe</label>
+				<div class="saisie">
+					<svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#cadenas" /></svg>
+					<input type="password" id="password" name="password" placeholder="Entrez votre mot de passe" autocomplete="current-password" required />
+					<button type="button" id="voir" aria-label="Afficher le mot de passe"><svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#oeil" /></svg></button>
+				</div>
+			</div>
+			<button class="bouton">Se connecter <svg class="icone" aria-hidden="true"><use href="/css/img/icones.svg#fleche" /></svg></button>
+		</form>
+		</div>
+	</div>
+</body>
+</html>
