@@ -121,10 +121,17 @@ document.addEventListener('submit', async e => {
 
 document.getElementById('deconnexion').addEventListener('click', e => { e.preventDefault(); deconnecter(); });
 
-// Sans cookie valide, l'API répond 401 et api.js renvoie vers la page de connexion
-api.get('/profil').then(p => {
-	document.getElementById('nom').textContent = p.nom;
-	window.addEventListener('hashchange', () => afficher());
-	afficher();
-	setInterval(actualiserEspace, 4000);
-}).catch(() => {});
+// Sans cookie valide, l'API répond 401 et api.js renvoie vers la page de connexion.
+// Si le back est arrêté, la page reste affichée avec un message et réessaie toutes les 4 secondes.
+function demarrer() {
+	api.get('/profil').then(p => {
+		document.getElementById('nom').textContent = p.nom;
+		window.addEventListener('hashchange', () => afficher());
+		afficher();
+		setInterval(actualiserEspace, 4000);
+	}).catch(e => {
+		document.querySelector('main').innerHTML = alerte(e.message);
+		setTimeout(demarrer, 4000);
+	});
+}
+demarrer();

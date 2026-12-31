@@ -101,28 +101,36 @@ public class SuiviController {
 	}
 
 	@GetMapping("/formReunion")
-	public String formReunion(Model model, Long idStage) {
-		model.addAttribute("reunion", new Reunion());
+	public String formReunion(Model model, Long idStage, Authentication authentication) {
+		return afficherFormReunion(model, new Reunion(), idStage, authentication);
+	}
+
+	// Formulaire de réunion : le stage donne les dates permises (du début à la fin du stage)
+	private String afficherFormReunion(Model model, Reunion reunion, Long idStage, Authentication authentication) {
+		model.addAttribute("reunion", reunion);
 		model.addAttribute("idStage", idStage);
+		model.addAttribute("stage", stageService.getStageEnseignant(idStage, authentication.getName()));
 		return "formReunion";
 	}
 
 	@GetMapping("/editReunion")
 	public String editReunion(Model model, Long id, Authentication authentication) {
 		Reunion reunion = suiviService.getReunion(id, authentication.getName());
-		model.addAttribute("reunion", reunion);
-		model.addAttribute("idStage", reunion.getStage().getId());
-		return "formReunion";
+		return afficherFormReunion(model, reunion, reunion.getStage().getId(), authentication);
 	}
 
 	@PostMapping("/saveReunion")
 	public String saveReunion(Model model, @Valid Reunion reunion, BindingResult bindingResult, Long idStage,
 			Authentication authentication) {
-		if (bindingResult.hasErrors()) {
-			model.addAttribute("idStage", idStage);
-			return "formReunion";
+		if (bindingResult.hasErrors())
+			return afficherFormReunion(model, reunion, idStage, authentication);
+		try {
+			suiviService.saveReunion(reunion, idStage, authentication.getName());
+		} catch (IllegalStateException e) {
+			// date en dehors de la période du stage (vérifiée par SuiviService)
+			bindingResult.rejectValue("dateReunion", "periode", e.getMessage());
+			return afficherFormReunion(model, reunion, idStage, authentication);
 		}
-		suiviService.saveReunion(reunion, idStage, authentication.getName());
 		return "redirect:stage?id=" + idStage;
 	}
 

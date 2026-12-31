@@ -3,7 +3,13 @@
 // Supprimer le cookie du jeton et revenir à la page de connexion
 async function deconnecter() {
 	await fetch('/auth/logout', { method: 'POST' }).catch(() => {});
-	location.href = '/login';
+	location.href = '/login.html';
+}
+
+// Bandeau affiché tant que le back ne répond pas
+function etatServeur(joignable) {
+	const bandeau = document.getElementById('horsLigne');
+	if (bandeau) bandeau.hidden = joignable;
 }
 
 async function demander(method, adresse, donnees) {
@@ -19,8 +25,13 @@ async function demander(method, adresse, donnees) {
 	try {
 		reponse = await fetch('/api' + adresse, options);
 	} catch {
-		throw new Error('Le serveur ne répond pas.');
+		etatServeur(false);
+		throw new Error('Le serveur ne répond pas. L’espace se mettra à jour dès son retour.');
 	}
+	// le conteneur front répond 502 ou 504 quand le back est arrêté
+	const joignable = ![502, 503, 504].includes(reponse.status);
+	etatServeur(joignable);
+	if (!joignable) throw new Error('Le serveur ne répond pas. L’espace se mettra à jour dès son retour.');
 	if (reponse.status === 401) deconnecter(); // jeton absent, modifié ou expiré
 	if (reponse.status === 403) throw new Error('Accès refusé : cet espace est réservé aux étudiants.');
 	if (!reponse.ok) {
