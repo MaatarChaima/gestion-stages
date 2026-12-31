@@ -1,6 +1,7 @@
 package spring.stages.service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +43,14 @@ public class SuiviService {
 	public void saveReunion(Reunion reunion, Long idStage, String username) {
 		if (reunion.getId() != null)
 			getReunion(reunion.getId(), username);
-		reunion.setStage(stageService.getStageEnseignant(idStage, username));
+		Stage stage = stageService.getStageEnseignant(idStage, username);
+		// la réunion doit avoir lieu pendant la période du stage
+		if (reunion.getDateReunion().isBefore(stage.getDateDebut()) || reunion.getDateReunion().isAfter(stage.getDateFin())) {
+			DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+			throw new IllegalStateException("La réunion doit avoir lieu pendant le stage (du "
+					+ stage.getDateDebut().format(format) + " au " + stage.getDateFin().format(format) + ")");
+		}
+		reunion.setStage(stage);
 		reunion.setNouveau(true);
 		reunionRepos.save(reunion);
 	}

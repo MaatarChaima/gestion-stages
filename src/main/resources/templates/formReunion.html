@@ -23,7 +23,7 @@
 			<div class="duo">
 				<div class="champ">
 					<label for="dateReunion">Date</label>
-					<input type="date" th:field="*{dateReunion}" />
+					<input type="date" th:field="*{dateReunion}" th:min="${stage.dateDebut}" th:max="${stage.dateFin}" />
 					<span class="red" th:errors="*{dateReunion}"></span>
 				</div>
 				<div class="champ">
