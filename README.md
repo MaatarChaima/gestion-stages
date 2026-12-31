@@ -1,7 +1,10 @@
 # Gestion des stages et du suivi des étudiants
 
 
-https://github.com/user-attachments/assets/43cb50ea-c8af-487e-8f70-a99503becfa5
+
+https://github.com/user-attachments/assets/294877b0-4b3f-48e4-a56b-91804f042e1a
+
+
 
 
 Application web qui permet à un établissement universitaire de gérer les étudiants en stage, les entreprises d'accueil et les enseignants encadrants, puis de suivre chaque stage jusqu'à sa fin : plan de travail, tâches, réunions, bilans et livrables.
